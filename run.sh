@@ -1,0 +1,1 @@
+gcc src/*.c -Iinclude -g -o clox && ./clox test.lox
