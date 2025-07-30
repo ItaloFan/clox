@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "memory.h"
+#include "vm.h"
 
 void initChunk(Chunk* chunk) {
   chunk->count = 0;
@@ -34,6 +35,12 @@ void writeChunk(Chunk* chunk, uint8_t byte, int line) {
 }
 
 int addConstant(Chunk* chunk, Value value) {
+  // 此处的push pop是为了垃圾回收考虑
+  // writeValueArray可能触发reallocate进而导致垃圾回收
+  // 在值写入constant表前，该值无法标记black，会被回收，最终无法写入
+  // push到虚拟机栈上使它成为root，可被标记
+  push(value);
   writeValueArray(&chunk->constants, value);
+  pop();
   return chunk->constants.count - 1;
 }
