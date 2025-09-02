@@ -339,7 +339,7 @@ static void declareVariable() {
   if (current->scopeDepth == 0) return;
 
   Token* name = &parser.previous;
-  for (int i = current->localCount - 1; i >= 0; i++) {
+  for (int i = current->localCount - 1; i >= 0; i--) {
     Local* local = &current->locals[i];
     if (local->depth != -1 && local->depth < current->scopeDepth) {
       break;
@@ -813,19 +813,20 @@ static void forStatement() {
     consume(TOKEN_RIGHT_PAREN, "Expect ')' after for clause.");
 
     emitLoop(loopStart);
-    // 为了先跳到body再跳回increment，loopStart需要更新到OP_JUMP后一个位置
+    // 为了先跳到body再跳回increment，loopStart更新到increment开始位置
     loopStart = incrementStart;
     patchJump(bodyJump);
   }
 
   statement();
   emitLoop(loopStart);
-  endScope();
 
   if (exitJump != -1) {
     patchJump(exitJump);
     emitByte(OP_POP);
   }
+
+  endScope();
 }
 
 static void ifStatement() {
@@ -940,6 +941,7 @@ static void statement() {
     expressionStatement();
   }
 }
+
 ObjFunction* compile(const char* source) {
   initScanner(source);
   Compiler compiler;

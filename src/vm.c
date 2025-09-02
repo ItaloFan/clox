@@ -434,7 +434,7 @@ static InterpretResult run() {
           runtimeError("Operand must be a number.");
           return INTERPRET_RUNTIME_ERROR;
         }
-        push(NUMBER_VAL(AS_NUMBER(pop())));
+        push(NUMBER_VAL(-AS_NUMBER(pop())));
         break;
       case OP_PRINT: {
         printValue(pop());
