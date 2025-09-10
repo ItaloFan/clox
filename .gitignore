@@ -1,7 +1,8 @@
 .vscode
 *.out
-test
+test.*
 *.dSYM
-*test*
 clox
 note.md
+.*
+profile.log
